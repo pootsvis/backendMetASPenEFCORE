@@ -30,4 +30,24 @@ namespace portfolioBackend.controllers;
                 dto.Email, dto.Password, isPersistent: false, lockoutOnFailure: false);
             return result.Succeeded ? Ok() : Unauthorized();
         }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            await signInManager.SignOutAsync();
+            return Ok();
+        }
+
+        [HttpGet("me")]
+        [Authorize]
+        public IActionResult Me()
+        {
+        var roles = User.Claims
+                .Where(c => c.Type == ClaimTypes.Role)
+                .Select(c => c.Value)
+                .ToList();
+
+            return Ok(new { email = User.Identity?.Name, roles });
+        }
     }

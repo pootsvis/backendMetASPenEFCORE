@@ -1,0 +1,57 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getProject } from '../api/projects';
+
+function ProjectDetail() {
+  const { id } = useParams();
+  const [project, setProject] = useState(null);
+  const [status, setStatus] = useState('loading'); // loading | success | notFound | error
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setStatus('loading');
+
+    getProject(id, controller.signal)
+      .then((data) => {
+        if (data === null) {
+          setStatus('notFound');
+        } else {
+          setProject(data);
+          setStatus('success');
+        }
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setStatus('error');
+      });
+
+    return () => controller.abort();
+  }, [id]);
+
+  if (status === 'loading') return <p>Project laden...</p>;
+  if (status === 'notFound') {
+    return (
+      <section>
+        <h1>Project niet gevonden</h1>
+        <p>Er bestaat geen project met id {id}.</p>
+        <Link to="/projecten">Terug naar alle projecten</Link>
+      </section>
+    );
+  }
+  if (status === 'error') {
+    return <p role="alert">Het project kon niet worden geladen. Probeer het later opnieuw.</p>;
+  }
+
+  return (
+    <article>
+      <h1>{project.titel}</h1>
+      <p>{project.beschrijving}</p>
+      <p>Categorie: {project.categorie}</p>
+      <p>
+        <a href={project.githubUrl}>Bekijk op GitHub</a>
+      </p>
+      <Link to="/projecten">Terug naar alle projecten</Link>
+    </article>
+  );
+}
+
+export default ProjectDetail;
