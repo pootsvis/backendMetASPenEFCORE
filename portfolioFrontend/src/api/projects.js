@@ -1,3 +1,5 @@
+import { request } from './http';
+
 export async function getProjects() {
   const response = await fetch('/api/project');
   if (!response.ok) {
@@ -15,3 +17,12 @@ export async function getProject(id, signal) {
   }
   return response.json();
 }
+
+export const createProject = (data) =>
+  request('/api/project', { method: 'POST', body: JSON.stringify(data) });
+
+export const updateProject = (id, data) =>
+  request(`/api/project/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+
+export const deleteProject = (id) =>
+  request(`/api/project/${id}`, { method: 'DELETE' });

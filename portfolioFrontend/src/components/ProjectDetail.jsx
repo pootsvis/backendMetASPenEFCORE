@@ -27,6 +27,29 @@ function ProjectDetail() {
     return () => controller.abort();
   }, [id]);
 
+const { canEdit } = useAuth();
+const navigate = useNavigate();
+const [actionError, setActionError] = useState(null);
+
+async function handleDelete() {
+  setActionError(null);
+  try {
+    await deleteProject(id);
+    navigate('/projecten');
+  } catch (err) {
+    setActionError(err);
+  }
+}
+
+{canEdit && (
+  <p>
+    <Link to={`/projecten/${id}/bewerken`}>Wijzigen</Link>{' '}
+    <DeleteButton onConfirm={handleDelete} />
+  </p>
+)}
+
+<ErrorMessage error={actionError} />
+
   if (status === 'loading') return <p>Project laden...</p>;
   if (status === 'notFound') {
     return (

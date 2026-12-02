@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getBlogPost } from '../api/projects';
+import { getBlogPost } from '../api/blogpost';
 
 function BlogPostDetail() {
   const { id } = useParams();
@@ -33,7 +33,7 @@ function BlogPostDetail() {
       <section>
         <h1>Blogpost niet gevonden</h1>
         <p>Er bestaat geen blogpost met id {id}.</p>
-        <Link to="/blogposts">Terug naar alle blogposts</Link>
+        <Link to="/blog">Terug naar alle blogposts</Link>
       </section>
     );
   }
@@ -44,14 +44,18 @@ function BlogPostDetail() {
   return (
     <article>
       <h1>{blogPost.titel}</h1>
-      <p>{blogPost.beschrijving}</p>
-      <p>Categorie: {blogPost.categorie}</p>
-      <p>
-        <a href={blogPost.githubUrl}>Bekijk op GitHub</a>
-      </p>
-      <Link to="/blogposts">Terug naar alle blogposts</Link>
+      {blogPost.publicatieDatum && (
+        <p>
+          Gepubliceerd op{' '}
+          <time dateTime={blogPost.publicatieDatum}>
+            {new Date(blogPost.publicatieDatum).toLocaleDateString('nl-NL')}
+          </time>
+        </p>
+      )}
+      <p>{blogPost.inhoud}</p>
+      <Link to="/blog">Terug naar alle blogposts</Link>
     </article>
-  );
+);
 }
 
 export default BlogPostDetail;

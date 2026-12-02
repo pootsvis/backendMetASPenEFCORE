@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { getProjects } from '../api/projects';
 import ProjectCard from './ProjectCard';
+import { useAuth } from '../auth/AuthContext';
 
 function ProjectList() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { canEdit } = useAuth();
 
   useEffect(() => {
     getProjects()
@@ -20,6 +22,8 @@ function ProjectList() {
 
   return (
     <section>
+      <h1>Projecten</h1>
+      {canEdit && <Link to="/projecten/nieuw">Nieuw project</Link>}
       <h1>Projecten</h1>
       {projects.map((project) => (
         <ProjectCard key={project.id} project={project} />
