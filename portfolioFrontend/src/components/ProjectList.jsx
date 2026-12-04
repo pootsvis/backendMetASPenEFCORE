@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getProjects } from '../api/projects';
-import ProjectCard from './ProjectCard';
 import { useAuth } from '../auth/AuthContext';
+import ProjectCard from './ProjectCard';
 
 function ProjectList() {
   const [projects, setProjects] = useState([]);
@@ -16,18 +17,24 @@ function ProjectList() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <p>Projecten laden...</p>;
-  if (error) return <p role="alert">Er ging iets mis: {error}</p>;
-  if (projects.length === 0) return <p>Er zijn nog geen projecten.</p>;
+  let content;
+  if (loading) {
+    content = <p>Projecten laden...</p>;
+  } else if (error) {
+    content = <p role="alert">Er ging iets mis: {error}</p>;
+  } else if (projects.length === 0) {
+    content = <p>Er zijn nog geen projecten.</p>;
+  } else {
+    content = projects.map((project) => (
+      <ProjectCard key={project.id} project={project} />
+    ));
+  }
 
   return (
     <section>
       <h1>Projecten</h1>
       {canEdit && <Link to="/projecten/nieuw">Nieuw project</Link>}
-      <h1>Projecten</h1>
-      {projects.map((project) => (
-        <ProjectCard key={project.id} project={project} />
-      ))}
+      {content}
     </section>
   );
 }

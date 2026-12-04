@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getBlogPosts } from '../api/blogpost';
+import { useAuth } from '../auth/AuthContext';
 import BlogPostCard from './BlogPostCard';
 
 function BlogPostList() {
   const [blogPosts, setBlogPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { canEdit } = useAuth();
 
   useEffect(() => {
     getBlogPosts()
@@ -14,16 +17,24 @@ function BlogPostList() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <p>Blogposts laden...</p>;
-  if (error) return <p role="alert">Er ging iets mis: {error}</p>;
-  if (blogPosts.length === 0) return <p>Er zijn nog geen blogposts.</p>;
+  let content;
+  if (loading) {
+    content = <p>Blogposts laden...</p>;
+  } else if (error) {
+    content = <p role="alert">Er ging iets mis: {error}</p>;
+  } else if (blogPosts.length === 0) {
+    content = <p>Er zijn nog geen blogposts.</p>;
+  } else {
+    content = blogPosts.map((blogPost) => (
+      <BlogPostCard key={blogPost.id} blogPost={blogPost} />
+    ));
+  }
 
   return (
     <section>
       <h1>Blogposts</h1>
-      {blogPosts.map((blogPost) => (
-        <BlogPostCard key={blogPost.id} blogPost={blogPost} />
-      ))}
+      {canEdit && <Link to="/blog/nieuw">Nieuwe blogpost</Link>}
+      {content}
     </section>
   );
 }

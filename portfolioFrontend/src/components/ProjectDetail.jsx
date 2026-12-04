@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { getProject } from '../api/projects';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { deleteProject, getProject } from '../api/projects';
+import { useAuth } from '../auth/AuthContext';
+import DeleteButton from './DeleteButton';
+import ErrorMessage from './ErrorMessage';
 
 function ProjectDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { canEdit } = useAuth();
+
   const [project, setProject] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | success | notFound | error
+  const [actionError, setActionError] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,28 +34,15 @@ function ProjectDetail() {
     return () => controller.abort();
   }, [id]);
 
-const { canEdit } = useAuth();
-const navigate = useNavigate();
-const [actionError, setActionError] = useState(null);
-
-async function handleDelete() {
-  setActionError(null);
-  try {
-    await deleteProject(id);
-    navigate('/projecten');
-  } catch (err) {
-    setActionError(err);
+  async function handleDelete() {
+    setActionError(null);
+    try {
+      await deleteProject(id);
+      navigate('/projecten');
+    } catch (err) {
+      setActionError(err);
+    }
   }
-}
-
-{canEdit && (
-  <p>
-    <Link to={`/projecten/${id}/bewerken`}>Wijzigen</Link>{' '}
-    <DeleteButton onConfirm={handleDelete} />
-  </p>
-)}
-
-<ErrorMessage error={actionError} />
 
   if (status === 'loading') return <p>Project laden...</p>;
   if (status === 'notFound') {
@@ -72,6 +66,15 @@ async function handleDelete() {
       <p>
         <a href={project.githubUrl}>Bekijk op GitHub</a>
       </p>
+
+      {canEdit && (
+        <p>
+          <Link to={`/projecten/${id}/bewerken`}>Wijzigen</Link>{' '}
+          <DeleteButton onConfirm={handleDelete} />
+        </p>
+      )}
+      <ErrorMessage error={actionError} />
+
       <Link to="/projecten">Terug naar alle projecten</Link>
     </article>
   );

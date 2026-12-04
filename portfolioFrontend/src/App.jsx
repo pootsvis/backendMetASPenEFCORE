@@ -8,6 +8,10 @@ import ProjectList from './components/ProjectList';
 import ProjectDetail from './components/ProjectDetail';
 import BlogList from './components/BlogPostList';
 import BlogDetail from './components/BlogPostDetail';
+import ProjectCreate from './components/ProjectCreate';
+import ProjectEdit from './components/ProjectEdit';
+import BlogPostCreate from './components/BlogPostCreate';
+import BlogPostEdit from './components/BlogPostEdit';
 
 function App() {
   return (
@@ -19,10 +23,14 @@ function App() {
           <Route path="/registreren" element={<RegisterForm />} />
 
           <Route path="/projecten" element={<ProjectList />} />
+          <Route path="/projecten/nieuw" element={<ProjectCreate />} />
           <Route path="/projecten/:id" element={<ProjectDetail />} />
+          <Route path="/projecten/:id/bewerken" element={<ProjectEdit />} />
 
           <Route path="/blog" element={<BlogList />} />
-          <Route path="/blogposts/:id" element={<BlogDetail />} />
+          <Route path="/blog/nieuw" element={<BlogPostCreate />} />
+          <Route path="/blog/:id" element={<BlogDetail />} />
+          <Route path="/blog/:id/bewerken" element={<BlogPostEdit />} />
 
           <Route path="*" element={<p>Pagina niet gevonden.</p>} />
 

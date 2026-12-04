@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { getBlogPost } from '../api/blogpost';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { deleteBlogPost, getBlogPost } from '../api/blogpost';
+import { useAuth } from '../auth/AuthContext';
+import DeleteButton from './DeleteButton';
+import ErrorMessage from './ErrorMessage';
 
 function BlogPostDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { canEdit } = useAuth();
+
   const [blogPost, setBlogPost] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | success | notFound | error
+  const [actionError, setActionError] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,6 +34,16 @@ function BlogPostDetail() {
     return () => controller.abort();
   }, [id]);
 
+  async function handleDelete() {
+    setActionError(null);
+    try {
+      await deleteBlogPost(id);
+      navigate('/blogposts');
+    } catch (err) {
+      setActionError(err);
+    }
+  }
+
   if (status === 'loading') return <p>Blogpost laden...</p>;
   if (status === 'notFound') {
     return (
@@ -44,18 +61,20 @@ function BlogPostDetail() {
   return (
     <article>
       <h1>{blogPost.titel}</h1>
-      {blogPost.publicatieDatum && (
+      <p>{blogPost.inhoud}</p>
+      <p>datum: {blogPost.publicatieDatum}</p>
+
+      {canEdit && (
         <p>
-          Gepubliceerd op{' '}
-          <time dateTime={blogPost.publicatieDatum}>
-            {new Date(blogPost.publicatieDatum).toLocaleDateString('nl-NL')}
-          </time>
+          <Link to={`/blog/${id}/bewerken`}>Wijzigen</Link>{' '}
+          <DeleteButton onConfirm={handleDelete} />
         </p>
       )}
-      <p>{blogPost.inhoud}</p>
+      <ErrorMessage error={actionError} />
+
       <Link to="/blog">Terug naar alle blogposts</Link>
     </article>
-);
+  );
 }
 
 export default BlogPostDetail;
