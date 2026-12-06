@@ -38,7 +38,7 @@ function BlogPostDetail() {
     setActionError(null);
     try {
       await deleteBlogPost(id);
-      navigate('/blogposts');
+      navigate('/blog');
     } catch (err) {
       setActionError(err);
     }

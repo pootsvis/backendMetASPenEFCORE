@@ -6,6 +6,8 @@ function BlogPostForm({ initialValues, submitLabel, onSubmit }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  const today = new Date().toLocaleDateString('sv-SE');
+  
   function handleChange(event) {
     setValues({ ...values, [event.target.name]: event.target.value });
   }
@@ -35,7 +37,7 @@ function BlogPostForm({ initialValues, submitLabel, onSubmit }) {
                 value={values.inhoud} onChange={handleChange} />
 
       <label htmlFor="publicatie datum">Publicatie Datum</label>
-      <input id="publicatie datum" name="publicatie datum" type="date" required
+      <input id="publicatie datum" name="publicatie datum" type="date" max={today} required
              value={values.publicatieDatum} onChange={handleChange} />
 
       <button type="submit" disabled={busy}>{busy ? 'Bezig...' : submitLabel}</button>

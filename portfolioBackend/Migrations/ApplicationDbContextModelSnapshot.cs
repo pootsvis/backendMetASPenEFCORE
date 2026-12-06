@@ -230,8 +230,8 @@ namespace portfolioBackend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("PublicatieDatum")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("PublicatieDatum")
+                        .HasColumnType("date");
 
                     b.Property<string>("Titel")
                         .IsRequired()

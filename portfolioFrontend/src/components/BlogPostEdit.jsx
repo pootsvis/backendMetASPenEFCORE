@@ -22,7 +22,7 @@ function BlogPostEdit() {
 
   async function handleSubmit(values) {
     await updateBlogPost(id, values);
-    navigate(`/blogposts/${id}`);
+    navigate(`/blog/${id}`);
   }
 
   if (status === 'loading') return <p>Blogpost laden...</p>;

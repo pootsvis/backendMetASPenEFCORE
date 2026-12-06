@@ -2,20 +2,28 @@ import { useNavigate } from 'react-router-dom';
 import { createBlogPost } from '../api/blogpost';
 import BlogPostForm from './BlogPostForm';
 
-const empty = { titel: '', inhoud: '', publicatieDatum: '' };
-
 function BlogPostCreate() {
   const navigate = useNavigate();
 
+  const initialValues = {
+    titel: '',
+    inhoud: '',
+    publicatieDatum: new Date().toLocaleDateString('sv-SE'), // vandaag, JJJJ-MM-DD
+  };
+
   async function handleSubmit(values) {
-  const created = await createBlogPost(values);
-  navigate(created?.id ? `/blog/${created.id}` : '/blog');
+    const created = await createBlogPost(values);
+    navigate(created?.id ? `/blog/${created.id}` : '/blog');
   }
 
   return (
     <section>
-      <h1>Nieuwe blogpost maken</h1>
-      <BlogPostForm initialValues={empty} submitLabel="Blogpost toevoegen" onSubmit={handleSubmit} />
+      <h1>Nieuwe blogpost</h1>
+      <BlogPostForm
+        initialValues={initialValues}
+        submitLabel="Blogpost toevoegen"
+        onSubmit={handleSubmit}
+      />
     </section>
   );
 }

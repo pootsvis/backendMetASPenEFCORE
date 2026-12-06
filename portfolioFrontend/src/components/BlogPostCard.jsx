@@ -4,8 +4,6 @@ function BlogPostCard({ blogPost }) {
   return (
     <article>
       <h2>{blogPost.titel}</h2>
-      <p>{blogPost.beschrijving}</p>
-      <p>Categorie: {blogPost.categorie}</p>
       <Link to={`/blog/${blogPost.id}`}>Bekijk details</Link>
     </article>
   );

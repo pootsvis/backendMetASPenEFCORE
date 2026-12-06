@@ -1,3 +1,5 @@
+import { request } from './http';
+
 export async function getBlogPosts() {
   const response = await fetch('/api/blogpost');
   if (!response.ok) {
