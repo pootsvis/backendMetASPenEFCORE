@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { useNotify } from '../notifications/NotificationContext';
 
 function LoginForm() {
   const { signIn } = useAuth();
@@ -9,13 +10,15 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const { notify } = useNotify();
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError(null);
     setBusy(true);
     try {
-      await signIn(email, password);
+      const me = await signIn(email, password);
+      notify(`Welkom terug, ${me?.email}. Je bent ingelogd als ${me?.roles.join(', ')}.`);
       navigate('/projecten');
     } catch (err) {
       setError(err.message);

@@ -4,11 +4,13 @@ import { deleteProject, getProject } from '../api/projects';
 import { useAuth } from '../auth/AuthContext';
 import DeleteButton from './DeleteButton';
 import ErrorMessage from './ErrorMessage';
+import { useNotify } from '../notifications/NotificationContext';
 
 function ProjectDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { canEdit } = useAuth();
+  const { notify } = useNotify();
 
   const [project, setProject] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | success | notFound | error
@@ -38,6 +40,7 @@ function ProjectDetail() {
     setActionError(null);
     try {
       await deleteProject(id);
+      notify('Het project is verwijderd.');
       navigate('/projecten');
     } catch (err) {
       setActionError(err);
@@ -59,7 +62,7 @@ function ProjectDetail() {
   }
 
   return (
-    <article>
+    <article className="detail">
       <h1>{project.titel}</h1>
       <p>{project.beschrijving}</p>
       <p>Categorie: {project.categorie}</p>

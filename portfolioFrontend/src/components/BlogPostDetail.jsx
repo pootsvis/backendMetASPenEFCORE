@@ -4,11 +4,14 @@ import { deleteBlogPost, getBlogPost } from '../api/blogpost';
 import { useAuth } from '../auth/AuthContext';
 import DeleteButton from './DeleteButton';
 import ErrorMessage from './ErrorMessage';
+import { formatDate } from '../utils/datetime';
+import { useNotify } from '../notifications/NotificationContext';
 
 function BlogPostDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { canEdit } = useAuth();
+  const { notify } = useNotify();
 
   const [blogPost, setBlogPost] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | success | notFound | error
@@ -38,6 +41,7 @@ function BlogPostDetail() {
     setActionError(null);
     try {
       await deleteBlogPost(id);
+      notify('De blogpost is verwijderd.');
       navigate('/blog');
     } catch (err) {
       setActionError(err);
@@ -59,10 +63,17 @@ function BlogPostDetail() {
   }
 
   return (
-    <article>
+    <article className="detail">
       <h1>{blogPost.titel}</h1>
       <p>{blogPost.inhoud}</p>
-      <p>datum: {blogPost.publicatieDatum}</p>
+      {blogPost.publicatieDatum && (
+      <p className="card-meta">
+        Gepubliceerd op{' '}
+        <time dateTime={blogPost.publicatieDatum}>
+          {formatDate(blogPost.publicatieDatum)}
+        </time>
+      </p>
+      )}
 
       {canEdit && (
         <p>

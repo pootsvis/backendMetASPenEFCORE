@@ -1,7 +1,7 @@
 function ErrorMessage({ error }) {
   if (!error) return null;
   return (
-    <div role="alert">
+    <div className="alert alert-error" role="alert">
       <p>{error.message}</p>
       {error.details?.length > 0 && (
         <ul>

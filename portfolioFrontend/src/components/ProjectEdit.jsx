@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getProject, updateProject } from '../api/projects';
 import ProjectForm from './ProjectForm';
+import { useNotify } from '../notifications/NotificationContext';
 
 function ProjectEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
   const [status, setStatus] = useState('loading');
+  const { notify } = useNotify();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -21,9 +23,10 @@ function ProjectEdit() {
   }, [id]);
 
   async function handleSubmit(values) {
-    await updateProject(id, values);
-    navigate(`/projecten/${id}`);
-  }
+  await updateProject(id, values);
+  notify('De wijzigingen zijn opgeslagen.');
+  navigate(`/projecten/${id}`);
+}
 
   if (status === 'loading') return <p>Project laden...</p>;
   if (status === 'notFound') return <p>Er bestaat geen project met id {id}.</p>;

@@ -36,9 +36,15 @@ function BlogPostForm({ initialValues, submitLabel, onSubmit }) {
       <textarea id="inhoud" name="inhoud" required
                 value={values.inhoud} onChange={handleChange} />
 
-      <label htmlFor="publicatie datum">Publicatie Datum</label>
-      <input id="publicatie datum" name="publicatie datum" type="date" max={today} required
-             value={values.publicatieDatum} onChange={handleChange} />
+      <label htmlFor="publicatieDatum">Publicatiedatum</label>
+      <input
+        id="publicatieDatum"
+        name="publicatieDatum"
+        type="date"
+        max={today}
+        value={values.publicatieDatum}
+        onChange={handleChange}
+      />
 
       <button type="submit" disabled={busy}>{busy ? 'Bezig...' : submitLabel}</button>
     </form>

@@ -1,10 +1,21 @@
 import { Link } from 'react-router-dom';
+import { formatDate } from '../utils/datetime';
 
-function BlogPostCard({ blogPost }) {
+function BlogPostCard({ post, headingLevel: Heading = 'h2' }) {
+  const excerpt = post.inhoud?.length > 140 ? `${post.inhoud.slice(0, 140)}…` : post.inhoud;
+
   return (
-    <article>
-      <h2>{blogPost.titel}</h2>
-      <Link to={`/blog/${blogPost.id}`}>Bekijk details</Link>
+    <article className="card">
+      {post.publicatieDatum && (
+        <p className="card-meta">
+          <time dateTime={post.publicatieDatum}>{formatDate(post.publicatieDatum)}</time>
+        </p>
+      )}
+      <Heading className="card-title">{post.titel}</Heading>
+      <p>{excerpt}</p>
+      <div className="card-actions">
+        <Link className="btn btn-primary" to={`/blog/${post.id}`}>Lees verder</Link>
+      </div>
     </article>
   );
 }

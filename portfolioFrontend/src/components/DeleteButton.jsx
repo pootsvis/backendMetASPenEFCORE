@@ -10,8 +10,8 @@ function DeleteButton({ onConfirm }) {
   return (
     <span role="group" aria-label="Bevestig verwijderen">
       <span>Weet je het zeker?</span>
-      <button type="button" onClick={onConfirm}>Ja, verwijderen</button>
-      <button type="button" onClick={() => setConfirming(false)}>Annuleren</button>
+      <button className="btn btn-danger" type="button" onClick={onConfirm}>Ja, verwijderen</button>
+      <button className="btn" type="button" onClick={() => setConfirming(false)}>Annuleren</button>
     </span>
   );
 }

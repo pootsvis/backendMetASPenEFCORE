@@ -15,10 +15,12 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  async function signIn(email, password) {
-    await login(email, password);
-    setUser(await getCurrentUser());
-  }
+async function signIn(email, password) {
+  await login(email, password);
+  const me = await getCurrentUser();
+  setUser(me);
+  return me;
+}
 
   async function signOut() {
     await logout();

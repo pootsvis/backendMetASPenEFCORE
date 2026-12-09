@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getBlogPosts } from '../api/blogpost';
+import { deleteBlogPost, getBlogPosts } from '../api/blogpost';
 import { useAuth } from '../auth/AuthContext';
+import { useNotify } from '../notifications/NotificationContext';
 import BlogPostCard from './BlogPostCard';
 
 function BlogPostList() {
@@ -9,6 +10,7 @@ function BlogPostList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { canEdit } = useAuth();
+  const { notify } = useNotify();
 
   useEffect(() => {
     getBlogPosts()
@@ -17,23 +19,40 @@ function BlogPostList() {
       .finally(() => setLoading(false));
   }, []);
 
+  async function handleDelete(blogPost) {
+    try {
+      await deleteBlogPost(blogPost.id);
+      // UI bijwerken: het verwijderde item uit de state halen
+      setBlogPosts((current) => current.filter((p) => p.id !== blogPost.id));
+      notify(`Blogpost "${blogPost.titel}" is verwijderd.`);
+    } catch (err) {
+      notify(err.message, 'error');
+    }
+  }
+
   let content;
   if (loading) {
     content = <p>Blogposts laden...</p>;
   } else if (error) {
-    content = <p role="alert">Er ging iets mis: {error}</p>;
+    content = <p className="alert alert-error" role="alert">Er ging iets mis: {error}</p>;
   } else if (blogPosts.length === 0) {
     content = <p>Er zijn nog geen blogposts.</p>;
   } else {
-    content = blogPosts.map((blogPost) => (
-      <BlogPostCard key={blogPost.id} blogPost={blogPost} />
-    ));
+    content = (
+      <div className="card-grid">
+        {blogPosts.map((blogPost) => (
+          <BlogPostCard key={blogPost.id} post={blogPost} />
+        ))}
+      </div>
+    );
   }
 
   return (
     <section>
-      <h1>Blogposts</h1>
-      {canEdit && <Link to="/blog/nieuw">Nieuwe blogpost</Link>}
+      <div className="page-header">
+        <h1>Blogposts</h1>
+        {canEdit && <Link className="btn btn-primary" to="/blog/nieuw">Nieuwe blogpost</Link>}
+      </div>
       {content}
     </section>
   );
