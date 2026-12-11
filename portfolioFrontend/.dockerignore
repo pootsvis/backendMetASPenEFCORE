@@ -23,3 +23,8 @@
 **/values.dev.yaml
 LICENSE
 README.md
+node_modules/
+dist/
+.git/
+.env
+Dockerfile
