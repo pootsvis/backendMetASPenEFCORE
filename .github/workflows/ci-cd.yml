@@ -1,0 +1,158 @@
+name: Portfolio CI en CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nooit twee runs tegelijk dezelfde omgeving laten bijwerken
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_VERSION: 10.0.x
+  NODE_VERSION: 22
+  SOLUTION: portfolioBackend.sln
+  BACKEND_DIR: portfolioBackend
+  FRONTEND_DIR: portfolioFrontend
+
+jobs:
+  # ---------------------------------------------------------------
+  # 1. Controleren: bestaande backendtests en React-productiebuild.
+  #    Slaagt dit niet, dan worden publish en deploy niet uitgevoerd.
+  # ---------------------------------------------------------------
+  verify:
+    name: Controleren (tests en build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: .NET installeren
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Bestaande xUnit-tests
+        run: dotnet test ${{ env.SOLUTION }} -c Release
+
+      - name: Node.js installeren
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.FRONTEND_DIR }}/package-lock.json
+
+      - name: React-afhankelijkheden installeren
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm ci
+
+      - name: React-productiebuild
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm run build
+
+  # ---------------------------------------------------------------
+  # 2. Publiceren: twee applicatie-images bouwen en in Azure
+  #    Container Registry zetten, getagd met de commit-SHA.
+  #    Alleen vanaf main en alleen als de schakelaar aan staat.
+  # ---------------------------------------------------------------
+  publish:
+    name: Images bouwen en publiceren
+    needs: verify
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' &&
+      vars.ENABLE_AZURE_DEPLOYMENT == 'true'
+    runs-on: ubuntu-latest
+    environment: azure
+    permissions:
+      id-token: write   # nodig voor inloggen bij Azure met OIDC
+      contents: read
+    env:
+      REGISTRY: ${{ vars.ACR_LOGIN_SERVER }}
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Inloggen bij Azure (OIDC, zonder wachtwoord)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Inloggen bij Azure Container Registry
+        run: az acr login --name "${{ vars.ACR_NAME }}"
+
+      - name: Backend-image bouwen en pushen
+        run: |
+          docker build -t "$REGISTRY/portfolio-api:${GITHUB_SHA}" "./${BACKEND_DIR}"
+          docker push "$REGISTRY/portfolio-api:${GITHUB_SHA}"
+
+      - name: Frontend-image bouwen en pushen
+        run: |
+          docker build -t "$REGISTRY/portfolio-web:${GITHUB_SHA}" "./${FRONTEND_DIR}"
+          docker push "$REGISTRY/portfolio-web:${GITHUB_SHA}"
+
+  # ---------------------------------------------------------------
+  # 3. Uitrollen: de twee Container Apps naar de nieuwe images laten
+  #    wijzen. Migraties zijn hier bewust niet opgenomen: die pas je
+  #    eenmalig handmatig toe (zie README).
+  # ---------------------------------------------------------------
+  deploy:
+    name: Azure bijwerken
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: azure
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      REGISTRY: ${{ vars.ACR_LOGIN_SERVER }}
+      RG: ${{ vars.RESOURCE_GROUP }}
+      API_APP: ${{ vars.API_APP }}
+      WEB_APP: ${{ vars.WEB_APP }}
+    steps:
+      - name: Inloggen bij Azure (OIDC, zonder wachtwoord)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Container Apps-extensie van de Azure CLI
+        run: az extension add --name containerapp --upgrade --yes
+
+      - name: API bijwerken
+        run: |
+          az containerapp update \
+            --name "$API_APP" --resource-group "$RG" \
+            --image "$REGISTRY/portfolio-api:${GITHUB_SHA}"
+          az containerapp ingress update \
+            --name "$API_APP" --resource-group "$RG" --target-port 8080
+
+      - name: Web bijwerken (wijst naar de interne API)
+        run: |
+          API_FQDN=$(az containerapp show \
+            --name "$API_APP" --resource-group "$RG" \
+            --query properties.configuration.ingress.fqdn --output tsv)
+          az containerapp update \
+            --name "$WEB_APP" --resource-group "$RG" \
+            --image "$REGISTRY/portfolio-web:${GITHUB_SHA}" \
+            --set-env-vars "API_UPSTREAM=https://${API_FQDN}" "API_HOST=${API_FQDN}"
+          az containerapp ingress update \
+            --name "$WEB_APP" --resource-group "$RG" --target-port 8080
+
+      - name: Publieke URL tonen
+        run: |
+          WEB_FQDN=$(az containerapp show \
+            --name "$WEB_APP" --resource-group "$RG" \
+            --query properties.configuration.ingress.fqdn --output tsv)
+          echo "Website: https://${WEB_FQDN}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit: ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
